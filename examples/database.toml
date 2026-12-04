@@ -1,0 +1,5 @@
+port = 5432
+poolsize = 20
+timeout = 5000
+retrydelays = [100, 200, 500]
+publicport = 5432

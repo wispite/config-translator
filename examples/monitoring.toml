@@ -1,0 +1,5 @@
+interval = 60
+retention = 5
+metrics = [1, 5, 15, 30, 60]
+thresholds = [[10, 20], [30, 40]]
+scrapeinterval = 60

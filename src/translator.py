@@ -1,8 +1,8 @@
 try:
-    from .parser import Number, Array, Reference
+    from .parser import Number, Array, Reference, parse
     from .errors import SemanticError
 except ImportError:
-    from parser import Number, Array, Reference
+    from parser import Number, Array, Reference, parse
     from errors import SemanticError
 
 
@@ -39,9 +39,7 @@ class ConstantResolver:
             return self.values[name]
 
         if name not in self.declarations:
-            raise SemanticError(
-                f"Undefined constant '{name}'"
-            )
+            raise SemanticError(f"Undefined constant '{name}'")
 
         if name in self.visiting:
             cycle_start = self.visiting.index(name)
@@ -52,7 +50,6 @@ class ConstantResolver:
             )
 
         self.visiting.append(name)
-
         declaration = self.declarations[name]
 
         try:
@@ -82,5 +79,41 @@ class ConstantResolver:
 
 
 def resolve_constants(program):
-    resolver = ConstantResolver(program)
-    return resolver.resolve()
+    return ConstantResolver(program).resolve()
+
+
+def format_toml_value(value):
+    if isinstance(value, int):
+        return str(value)
+
+    if isinstance(value, list):
+        items = [
+            format_toml_value(item)
+            for item in value
+        ]
+
+        return "[" + ", ".join(items) + "]"
+
+    raise SemanticError(
+        f"Cannot convert value to TOML: {type(value).__name__}"
+    )
+
+
+def generate_toml(constants):
+    lines = []
+
+    for name, value in constants.items():
+        lines.append(
+            f"{name} = {format_toml_value(value)}"
+        )
+
+    if not lines:
+        return ""
+
+    return "\n".join(lines) + "\n"
+
+
+def translate(source):
+    program = parse(source)
+    constants = resolve_constants(program)
+    return generate_toml(constants)

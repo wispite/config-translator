@@ -2,7 +2,12 @@ import argparse
 import sys
 from pathlib import Path
 
-from errors import TranslatorError
+try:
+    from .translator import translate
+    from .errors import TranslatorError
+except ImportError:
+    from translator import translate
+    from errors import TranslatorError
 
 
 def create_parser():
@@ -26,8 +31,7 @@ def create_parser():
 
 
 def main():
-    parser = create_parser()
-    args = parser.parse_args()
+    args = create_parser().parse_args()
 
     input_path = Path(args.input)
     output_path = Path(args.output)
@@ -40,20 +44,33 @@ def main():
         print(f"Error: '{input_path}' is not a file")
         return 1
 
+    if input_path.resolve() == output_path.resolve():
+        print("Error: input and output files must be different")
+        return 1
+
     if not output_path.parent.exists():
-        print(f"Error: output directory '{output_path.parent}' does not exist")
+        print(
+            f"Error: output directory '{output_path.parent}' "
+            f"does not exist"
+        )
         return 1
 
     try:
         source = input_path.read_text(encoding="utf-8")
-    except OSError as error:
-        print(f"Error reading input file: {error}")
+        result = translate(source)
+        output_path.write_text(result, encoding="utf-8")
+
+    except (OSError, UnicodeError) as error:
+        print(f"File error: {error}")
         return 1
 
-    print("Configuration loaded successfully!")
+    except TranslatorError as error:
+        print(f"Translation error: {error}")
+        return 1
+
+    print("Translation completed successfully!")
     print(f"Input: {input_path}")
     print(f"Output: {output_path}")
-    print(f"Source length: {len(source)} characters")
 
     return 0
 

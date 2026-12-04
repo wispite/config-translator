@@ -1,0 +1,5 @@
+port = 8080
+workers = 3
+publicport = 8080
+allowedports = [80, 443, 8080]
+matrix = [[1, 2], [3, 4]]

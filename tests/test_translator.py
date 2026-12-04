@@ -1,7 +1,11 @@
 import unittest
 
 from src.parser import parse
-from src.translator import resolve_constants
+from src.translator import (
+    resolve_constants,
+    generate_toml,
+    translate
+)
 from src.errors import SemanticError
 
 class TranslatorTests(unittest.TestCase):
@@ -120,6 +124,49 @@ class TranslatorTests(unittest.TestCase):
         result = resolve_constants(program)
 
         self.assertEqual(result["values"], [])
+
+    def test_generate_toml(self):
+        result = generate_toml({
+            "port": 8080,
+            "workers": 3,
+            "values": [1, 2, 3]
+        })
+
+        self.assertEqual(
+            result,
+            "port = 8080\n"
+            "workers = 3\n"
+            "values = [1, 2, 3]\n"
+        )
+
+    def test_generate_nested_array(self):
+        result = generate_toml({
+            "matrix": [[1, 2], [3, 4]]
+        })
+
+        self.assertEqual(
+            result,
+            "matrix = [[1, 2], [3, 4]]\n"
+        )
+
+    def test_translate_complete_program(self):
+        source = (
+            "8080 -> port;"
+            "@{port} -> server;"
+            "[1, 2, @{port}] -> values;"
+        )
+
+        result = translate(source)
+
+        self.assertEqual(
+            result,
+            "port = 8080\n"
+            "server = 8080\n"
+            "values = [1, 2, 8080]\n"
+        )
+
+    def test_translate_empty_program(self):
+        self.assertEqual(translate(""), "")
 
 
 if __name__ == "__main__":
