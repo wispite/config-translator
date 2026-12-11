@@ -1,18 +1,18 @@
+
+"""Exception hierarchy for the configuration translator."""
+
+
 class TranslatorError(Exception):
-    """Base class for translator errors."""
-    pass
+    """Base exception for translation errors."""
 
 
 class LexerError(TranslatorError):
-    """Lexical analysis error."""
-    pass
+    """Raised when lexical analysis fails."""
 
 
 class ParserError(TranslatorError):
-    """Syntax analysis error."""
-    pass
+    """Raised when parsing fails."""
 
 
 class SemanticError(TranslatorError):
-    """Semantic analysis error."""
-    pass
+    """Raised when semantic analysis fails."""
